@@ -12,7 +12,7 @@ def greedy_naive(inst: SetCoverInstance) -> np.ndarray:
     while np.any(uncovered):
         best_candidate = -1 
         best_score = np.inf
-        #examine every available cadidate 
+        # examine every available cadidate 
         for candidate_index in range(inst.n):
             targets = inst.targets_of(candidate_index) #inst.targets_of --> retrieves the target indicies from the sparse coverage matrix 
             target_status = uncovered[targets]  # same as uncovered[[1, 2, 3]]
@@ -33,49 +33,35 @@ def greedy_naive(inst: SetCoverInstance) -> np.ndarray:
 def greedy_lazy(inst: SetCoverInstance) -> np.ndarray:
     """select candidate sets using lazy weighted greedy"""
 
-    #track which targets still need to be covered
+    # track which targets still need to be covered
     uncovered = np.ones(inst.m, dtype=bool)
     selected = []
     heap = []
-
-    #calculate the initial score for every candidate
+    # calculate the initial score for every candidate
     for candidate_index in range(inst.n):
         targets = inst.targets_of(candidate_index)
-        gain = len(targets) #all targets are initially uncovered
+        gain = len(targets) # all targets are initially uncovered
         if gain == 0:
             continue
         score = inst.costs[candidate_index]/gain
         heap.append((score, candidate_index))
-
-    #convert the list into a min heap
-    heapq.heapify(heap)
-
-    #continue until every target is covered
+    heapq.heapify(heap) # convert the list into a min heap
     while np.any(uncovered):
         if not heap:
             raise ValueError("Unable to cover all targets.")
-
-        #retrieve the candidate with the lowest stored score
-        old_score, candidate_index = heapq.heappop(heap)
-
-        #recalculate the score based on the remaining uncovered targets
-        targets = inst.targets_of(candidate_index)
+        old_score, candidate_index = heapq.heappop(heap) # retrieve the candidate with the lowest stored score
+        targets = inst.targets_of(candidate_index) # recalculate the score based on the remaining uncovered targets
         target_status = uncovered[targets]
         gain = np.count_nonzero(target_status)
 
         if gain == 0:
             continue
-
         score = inst.costs[candidate_index]/gain
-
-        #check if the candidate is still the best after updating its score
-        if not heap or (score, candidate_index) <= heap[0]:
+        if not heap or (score, candidate_index) <= heap[0]: # check if the candidate is still the best after updating its score
             selected.append(candidate_index)
             uncovered[targets] = False
         else:
-            #put the candidate back into the heap with its updated score
-            heapq.heappush(heap, (score, candidate_index))
-
+            heapq.heappush(heap, (score, candidate_index)) # put the candidate back into the heap with its updated score
     return np.array(selected, dtype=int)
 
 
