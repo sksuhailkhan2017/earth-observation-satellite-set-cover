@@ -1,0 +1,9 @@
+{
+    "sizes": [[200, 100], [1000, 500], [3000, 1500]],
+    "density": [0.02, 0.05],
+    "clustered": [false, true],
+    "cost_scheme": ["uniform", "area_noise"],
+    "seeds": [0, 1, 2],
+    "time_limit": 20,
+    "algorithms": ["exact", "greedy_naive", "greedy_lazy", "greedy_lazy+removal"]
+}
